@@ -40,16 +40,16 @@ Year,Month,DayofMonth,DayOfWeek,DepTime,CRSDepTime,ArrTime,CRSArrTime,UniqueCarr
 
 You can also play with the following data sets. You can download your data to your local machine, VM, HDFS, S3, ...
  
-Airlines all years 1987-2008:      
++ Airlines all years 1987-2008:      
 https://s3.amazonaws.com/h2o-airlines-unpacked/allyears.csv (12 GB)
 
-Or if you want something bigger here is the 10x version:   
++ Or if you want something bigger here is the 10x version:   
 https://s3.amazonaws.com/h2o-airlines-unpacked/allyears_10.csv    (120 GB)
 
-Or if you want to play with something smaller collection of 2000 rows from all years airline data set. For this example we will be using this this data set:  
++ Or if you want to play with something smaller collection of 2000 rows from all years airline data set. For this example we will be using this this data set:  
 https://s3.amazonaws.com/h2o-airlines-unpacked/allyears2k.csv      (4.5 MB)
 
-##GLM Model
+## GLM Model
 Now that you have your data, lets use H2O to run GLM on your data and make some predictions! In this example we will use H2O to put together a model to predict if a flight will arrive on time. Look at the "IsArrDelayed" column/category, we will use the data we have to predict this column using GLM (Generalized Linear Model). First off, what is GLM? Some call it logistic regression, others call it logit regression. GLM functions work better if you know something about the distribution of the variables. By definition, "In statistics, the generalized linear model (GLM) is a flexible generalization of ordinary linear regression that allows for response variables that have other than a normal distribution. The GLM generalizes linear regression by allowing the linear model to be related to the response variable via a link function and by allowing the magnitude of the variance of each measurement to be a function of its predicted value." ([Wikipedia > GLM] (http://en.wikipedia.org/wiki/Generalized_linear_model)) In short, its a good algorithm for predicting stuff. You can also get more info on [The H2O GLM and its arguments here](https://github.com/0xdata/h2o/wiki/GLM).
 
 Lets start H2O by following the simplified instructions below to get a model on our data in less than 5 minutes to predict if your flight arrival will be delayed or not. If you want more detail on multiple options like starting an H2O cluster, launching with HDFS or S3 check out this wiki link: [Start H2O from the command line](https://github.com/0xdata/h2o/wiki/How-To-Start-H2O)
@@ -65,14 +65,14 @@ Lets start H2O by following the simplified instructions below to get a model on 
 We want to ignore "ActualElapsedTime", "ArrDelay", "DepDelay", "Canceled", "Diverted", "IsDepDelayed". Why? Well, "ActualElapsedTime", "Canceled", and "Diverted" we would not know. And with "ArrDelay", "DepDelay", and "IsDepDelayed", H2O can use the data in these categories to make an exact prediction (AUC =.99999). Math is smart! "CancelationCode" is defaulted to be ignored by H2O since it has a lot of NAs.
 9. _Pick your_ ```Family```: In this case we are picking Binomial since our answer is 0 or 1, delayed or on time. 
 10. ```Link```: In this example we pick logit (logit regression) since its a boolean logical 0 or 1 which is due to us picking binomial.
-11. _Alpha and Lamda_: H2O defaults to a small Alpha (.5) and a large Lambda. This is so that the coefficients that are bad predictors go to zero so you can find a subset of columns that are your best predictors. Basically, it makes your model generalize better.
+11. _Alpha and Lambda_: H2O defaults to a small Alpha (.5) and a large Lambda. This is so that the coefficients that are bad predictors go to zero so you can find a subset of columns that are your best predictors. Basically, it makes your model generalize better.
 12. _Folds_: how many folds of cross validation? Run 10 since its not a big data set and the performance is reasonable. For a small data set you can essentially set the number of folds to the number or rows to get more cross validation which typically isn't useful beyond 10 or so for large data sets. 
 12. Run GLM by clicking ```Submit```.
 
 Once your on H2O and run GLM on your data set, here is what it should look like (you can delete the .html in the URL to see the JSON script):
 
-http://166.78.60.210:54321/GLM.html?key=allyears2k.hex&y=IsDepDelayed&x=0%2C1%2C2%2C3%2C5%2C6%2C7%2C8%2C9%2C12%2C14%2C16%2C17%2C18%2C23%2C29&family=binomial&link=logit&lambda=1.0E-5&alpha=0.5&weight=1.0&case_mode=%3D&case=1.0&n_folds=1&expert_settings=0
+http://{your-host}:54321/GLM.html?key=allyears2k.hex&y=IsDepDelayed&x=0,1,2,3,5,6,7,8,9,12,14,16,17,18,23,29&family=binomial&link=logit&lambda=1.0E-5&alpha=0.5&weight=1.0&case_mode==&case=1.0&n_folds=1&expert_settings=0
 
 
-###Review Your Model 
-You can see how long it took for H2O to run your model, your coefficients, and your AUC. Once you study the coefficients you can see which affect your accuracy. When looking at the coefficients for which ones matter, look at the "normalized coefficients" - which are scaled to the same level.  Otherwise columns with large values (such as e.g. 5000 miles traveled) look "more important" than columns with small values (such as 0 or 1 for SFO or not-SFO). In this case for example, Dest.SFO has a coefficient of ~0.37708 which is quite high and means that when your destination is SFO your chances of a delayed arrival flight are higher. If you live in the SF Bay Area, you are aware of this as I am sure you have experienced multiple weather delays due to fog while landing into SFO. Same with Dest.SEA (~0.50905)and Origin.ATL (~0.74377). I personally was delayed multiple times flying out of Atlanta (ATL).
+### Review Your Model 
+You can see how long it took for H2O to run your model, your coefficients, and your AUC. Once you study the coefficients you can see which affect your accuracy. When looking at the coefficients for which ones matter, look at the "normalized coefficients" - which are scaled to the same level. Otherwise columns with large values (such as e.g. 5000 miles traveled) look "more important" than columns with small values (such as 0 or 1 for SFO or not-SFO). In this case for example, Dest.SFO has a coefficient of ~0.37708 which is quite high and means that when your destination is SFO your chances of a delayed arrival flight are higher. If you live in the SF Bay Area, you are aware of this as I am sure you have experienced multiple weather delays due to fog while landing into SFO. Same with Dest.SEA (~0.50905)and Origin.ATL (~0.74377). I personally was delayed multiple times flying out of Atlanta (ATL).

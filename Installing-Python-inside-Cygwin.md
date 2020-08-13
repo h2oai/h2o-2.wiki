@@ -3,7 +3,7 @@ Notes thankfully cribbed from http://atbrox.com/tag/cygwin/
 Step 1 – Install Cygwin: If you haven’t already, Cygwin can be installed from http://www.cygwin.com. Click the “View” button once to get a full list of available packages. Make sure to include at least the following packages (the numbers in the parentheses indicate the versions used at the time of writing):
 
     python
-    python-paramiko 
+    python-paramiko --> Seems to be used as python2-paramiko or python3-paramiko
     python-crypto  
     gcc  
     wget 
